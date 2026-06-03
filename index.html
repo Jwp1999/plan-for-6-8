@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;font-size:14px;background:transparent;padding:0 0 2rem}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:var(--color-background-secondary,#f5f4f0);border-radius:10px;padding:4px;flex-wrap:wrap}
+.tab{flex:1;min-width:60px;padding:8px 4px;border:none;border-radius:7px;background:transparent;font-size:12px;font-weight:500;color:var(--color-text-secondary,#666);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab.active{background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1a1a1a);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.panel{display:none}.panel.active{display:block}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-tertiary,#999);margin:1.5rem 0 .75rem;padding-bottom:5px;border-bottom:1px solid var(--color-border-tertiary,#eee)}
+.card{background:var(--color-background-primary,#fff);border:1px solid var(--color-border-tertiary,#e8e6df);border-radius:12px;padding:1rem 1.1rem;margin-bottom:.75rem}
+.card-title{font-size:14px;font-weight:600;color:var(--color-text-primary,#1a1a1a);margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-sub{font-size:13px;color:var(--color-text-secondary,#555);line-height:1.7}
+.card-sub b{color:var(--color-text-primary,#1a1a1a)}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.03em;white-space:nowrap}
+.g{background:#E1F5EE;color:#0F6E56}
+.a{background:#FAEEDA;color:#854F0B}
+.b{background:#E6F1FB;color:#185FA5}
+.r{background:#FCEBEB;color:#A32D2D}
+.p{background:#EEEDFE;color:#534AB7}
+.gr{background:#F1EFE8;color:#5F5E5A}
+.insight{background:var(--color-background-secondary,#f9f8f5);border-left:3px solid #1D9E75;border-radius:0 8px 8px 0;padding:.75rem 1rem;margin:.75rem 0;font-size:13px;color:var(--color-text-primary,#1a1a1a);line-height:1.7}
+.warn{border-left-color:#E09B2D;background:#FEFAF0}
+.num-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.num-card{background:var(--color-background-secondary,#f5f4f0);border-radius:10px;padding:10px 8px;text-align:center}
+.num-big{font-size:22px;font-weight:700;color:var(--color-text-primary,#1a1a1a)}
+.num-label{font-size:11px;color:var(--color-text-secondary,#666);margin-top:3px;line-height:1.3}
+
+/* weekly schedule */
+.week-table{width:100%;border-collapse:collapse;font-size:12px;margin:.75rem 0}
+.week-table th{background:var(--color-background-secondary,#f5f4f0);padding:8px 10px;text-align:left;font-weight:600;color:var(--color-text-secondary,#666);border-bottom:2px solid var(--color-border-tertiary,#e0dfd8)}
+.week-table td{padding:8px 10px;border-bottom:1px solid var(--color-border-tertiary,#eee);vertical-align:top;line-height:1.6;color:var(--color-text-primary,#1a1a1a)}
+.week-table tr:last-child td{border-bottom:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex-shrink:0;vertical-align:middle}
+
+/* hours bar */
+.h-row{display:flex;align-items:center;gap:10px;margin:5px 0}
+.h-label{font-size:12px;color:var(--color-text-secondary,#666);width:90px;flex-shrink:0}
+.h-bg{flex:1;height:7px;background:var(--color-background-secondary,#f0efe8);border-radius:4px;overflow:hidden}
+.h-fill{height:100%;border-radius:4px}
+.h-val{font-size:12px;font-weight:600;color:var(--color-text-primary,#1a1a1a);width:30px;text-align:right;flex-shrink:0}
+
+/* month timeline */
+.month-block{margin-bottom:1.25rem}
+.month-head{font-size:13px;font-weight:700;color:var(--color-text-primary,#1a1a1a);margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.week-row{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.week-pill{background:var(--color-background-secondary,#f5f4f0);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--color-text-primary,#1a1a1a);flex:1;min-width:140px;line-height:1.5}
+.week-pill b{font-weight:600}
+
+/* pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:.75rem 0}
+.pipe-step{background:var(--color-background-secondary,#f5f4f0);border-radius:10px;padding:10px 12px;text-align:center;position:relative}
+.pipe-step::after{content:'→';position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--color-text-tertiary,#aaa)}
+.pipe-step:last-child::after{display:none}
+.pipe-icon{font-size:20px;margin-bottom:4px}
+.pipe-name{font-size:11px;font-weight:600;color:var(--color-text-primary,#1a1a1a)}
+.pipe-who{font-size:10px;color:var(--color-text-secondary,#666);margin-top:2px}
+
+/* content type legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary,#555)}
+
+/* guide schedule table */
+.gtable{width:100%;border-collapse:collapse;font-size:12px;margin:.75rem 0}
+.gtable th{background:var(--color-background-secondary,#f5f4f0);padding:7px 10px;text-align:left;font-weight:600;color:var(--color-text-secondary,#666);border-bottom:2px solid var(--color-border-tertiary,#e0dfd8)}
+.gtable td{padding:7px 10px;border-bottom:1px solid var(--color-border-tertiary,#eee);vertical-align:top;line-height:1.6;color:var(--color-text-primary,#1a1a1a)}
+.gtable tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('overview','overview-btn')" id="overview-btn">📊 总览</button>
+  <button class="tab" onclick="show('weekly','weekly-btn')" id="weekly-btn">📅 每周结构</button>
+  <button class="tab" onclick="show('monthly','monthly-btn')" id="monthly-btn">🗓 月度排期</button>
+  <button class="tab" onclick="show('pipeline','pipeline-btn')" id="pipeline-btn">⚙️ 协作流程</button>
+  <button class="tab" onclick="show('guides','guides-btn')" id="guides-btn">👤 向导排期</button>
+  <button class="tab" onclick="show('chenguan','chenguan-btn')" id="chenguan-btn">🎯 成团策略</button>
+</div>
+
+<!-- TAB 1: 总览 -->
+<div id="overview" class="panel active">
+  <div class="num-row">
+    <div class="num-card"><div class="num-big">7</div><div class="num-label">每周发布<br>篇数</div></div>
+    <div class="num-card"><div class="num-big">17h</div><div class="num-label">你每周<br>实际用时</div></div>
+    <div class="num-card"><div class="num-big">5+2</div><div class="num-label">外包交付<br>5制作+2备用</div></div>
+    <div class="num-card"><div class="num-big">~85</div><div class="num-label">6-8月<br>总发布篇数</div></div>
+  </div>
+
+  <div class="insight">外包负责制作、你负责运营，两条线并行后每周可以稳定发7篇。比原来设想的5篇多，但你的工时反而从18h降到17h，因为制作环节不再占你时间，你的精力集中在<b>策划→协调→发布→回复</b>四件事上。</div>
+
+  <div class="section-label">内容类型组合（每周7篇）</div>
+  <div class="legend">
+    <div class="leg-item"><span class="dot" style="background:#1D9E75"></span>向导故事 1篇</div>
+    <div class="leg-item"><span class="dot" style="background:#4A90D9"></span>路线产品 2篇</div>
+    <div class="leg-item"><span class="dot" style="background:#E09B2D"></span>应季科普/暖场 1篇</div>
+    <div class="leg-item"><span class="dot" style="background:#9B59B6"></span>活动预告/海报 1篇</div>
+    <div class="leg-item"><span class="dot" style="background:#E74C3C"></span>带团现场/UGC 1篇</div>
+    <div class="leg-item"><span class="dot" style="background:#555"></span>互动问答 1篇</div>
+  </div>
+
+  <div class="section-label">你的20小时怎么花</div>
+  <div class="h-row"><div class="h-label">选题策划</div><div class="h-bg"><div class="h-fill" style="width:25%;background:#1D9E75"></div></div><div class="h-val">4h</div></div>
+  <div class="h-row"><div class="h-label">向导/外包协调</div><div class="h-bg"><div class="h-fill" style="width:18%;background:#4A90D9"></div></div><div class="h-val">3h</div></div>
+  <div class="h-row"><div class="h-label">文案撰写/审稿</div><div class="h-bg"><div class="h-fill" style="width:25%;background:#E09B2D"></div></div><div class="h-val">4h</div></div>
+  <div class="h-row"><div class="h-label">排期&发布</div><div class="h-bg"><div class="h-fill" style="width:12%;background:#9B59B6"></div></div><div class="h-val">2h</div></div>
+  <div class="h-row"><div class="h-label">私信回复/引导</div><div class="h-bg"><div class="h-fill" style="width:18%;background:#E74C3C"></div></div><div class="h-val">3h</div></div>
+  <div class="h-row"><div class="h-label">数据复盘</div><div class="h-bg"><div class="h-fill" style="width:6%;background:#555"></div></div><div class="h-val">1h</div></div>
+  <div class="h-row"><div class="h-label">剩余缓冲</div><div class="h-bg"><div class="h-fill" style="width:18%;background:#ccc"></div></div><div class="h-val">3h</div></div>
+
+  <div class="insight warn">外包每周能交付5-7条成品，建议<b>只排5条进发布计划</b>，另外2条作为备用库存。这样当某周向导临时取消跟拍、或外包延期交付，发布计划不会断档。6月第一周优先让外包整理向导历史素材，不需要立即跟拍。</div>
+
+  <div class="section-label">三个阶段目标</div>
+  <div class="card">
+    <div class="card-title"><span class="badge g">6月</span> 向导全部上线，账号完成人设建立</div>
+    <div class="card-sub">完成11位向导的首次亮相内容；完成7-8月暑期路线的预热铺垫；账号粉丝和互动数建立基线数据。<b>重点动作：</b>本周就向11位向导收历史素材。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge a">7月</span> 产品转化，暑期成团</div>
+    <div class="card-sub">向导故事节奏放缓，路线帖和带团报道占比提升；北岛研学营公开招募；月度集合日开始运转，零散客户汇聚成团。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge b">8月</span> 复购沉淀，秋季预热</div>
+    <div class="card-sub">带团现场内容（UGC+回顾）开始大量产出；7月客户口碑帖发布；开始铺秋季（3-5月）路线预告内容，为下一波做蓄水。</div>
+  </div>
+</div>
+
+<!-- TAB 2: 每周结构 -->
+<div id="weekly" class="panel">
+  <div class="insight">每周7篇，分布在5天，外包交付的5条成品对应5个固定发布槽位，你另外负责2篇轻量内容（文字+图/海报，不依赖外包）。</div>
+
+  <table class="week-table">
+    <tr>
+      <th width="13%">发布日</th>
+      <th width="22%">内容类型</th>
+      <th width="18%">形式</th>
+      <th width="12%">负责方</th>
+      <th>具体内容示例</th>
+    </tr>
+    <tr>
+      <td><b>周一</b></td>
+      <td><span class="dot" style="background:#1D9E75"></span><b>向导故事</b></td>
+      <td>短视频 or 9图图文</td>
+      <td><span class="badge g">外包制作</span></td>
+      <td>"TK大哥在新西兰住了16年，他说有条路他一直没带人走过…" 向导第一人称视角，带出场景和性格</td>
+    </tr>
+    <tr>
+      <td><b>周二</b></td>
+      <td><span class="dot" style="background:#4A90D9"></span><b>路线产品①</b></td>
+      <td>9图图文</td>
+      <td><span class="badge b">外包制作</span></td>
+      <td>主推路线详细介绍：行程亮点+向导+适合人群+价格区间。结尾：私信"7月"获取出团日期</td>
+    </tr>
+    <tr>
+      <td><b>周三</b></td>
+      <td><span class="dot" style="background:#E09B2D"></span><b>应季科普/暖场</b></td>
+      <td>图文（不卖货）</td>
+      <td><span class="badge gr">你写文案<br>外包出图</span></td>
+      <td>"6月奥克兰能看到哪些鸟？" / "新西兰冬天最不该错过的5件事" 纯干货，涨粉效果好</td>
+    </tr>
+    <tr>
+      <td><b>周四</b></td>
+      <td><span class="dot" style="background:#4A90D9"></span><b>路线产品②</b></td>
+      <td>9图图文 or 短视频</td>
+      <td><span class="badge b">外包制作</span></td>
+      <td>第二条路线，或同一路线的不同角度（比如亲子版 vs 成人版）</td>
+    </tr>
+    <tr>
+      <td><b>周五</b></td>
+      <td><span class="dot" style="background:#9B59B6"></span><b>活动预告/海报</b></td>
+      <td>设计图+短文案</td>
+      <td><span class="badge gr">你写文案<br>外包出图</span></td>
+      <td>"7月第二个周六，奥克兰亲子徒步，还剩3个名额" 含报名方式，是唯一可以写出团日期的帖子</td>
+    </tr>
+    <tr>
+      <td><b>周六</b></td>
+      <td><span class="dot" style="background:#E74C3C"></span><b>带团现场/UGC</b></td>
+      <td>竖版视频 or 组图</td>
+      <td><span class="badge b">外包制作</span></td>
+      <td>上周带团现场画面 / 客户分享的照片 / 向导在路上随手拍的素材。真实感最强，转化力高</td>
+    </tr>
+    <tr>
+      <td><b>周日</b></td>
+      <td><span class="dot" style="background:#555"></span><b>互动问答</b></td>
+      <td>短图文</td>
+      <td><span class="badge gr">你独立完成</span></td>
+      <td>"你最想和哪种向导一起出发？" / "新西兰最被低估的城市你觉得是哪里？" 引评论，算法友好</td>
+    </tr>
+  </table>
+
+  <div class="insight">周三和周日这两篇由你独立完成，不依赖外包，每篇用时约1-1.5h。这两个"安全帖"确保即使某周外包交付慢，发布计划也不断更。</div>
+
+  <div class="section-label">关于你的文案工作量</div>
+  <div class="card">
+    <div class="card-title">外包制作的5篇，你也需要提供文案Brief</div>
+    <div class="card-sub">外包负责视觉制作，但<b>每条内容的文案（标题+正文+标签）由你撰写或审核</b>。建议工作方式：周一上午给外包发当周5篇的Brief（一页文档，每篇写清楚：主题、向导、核心信息、参考风格），外包按Brief制作，你周四统一审稿，周五完成最后两篇轻量内容，周末完成排期发布。</div>
+  </div>
+</div>
+
+<!-- TAB 3: 月度排期 -->
+<div id="monthly" class="panel">
+
+  <div class="section-label">6月 — 向导集中上线 + 暑期预热</div>
+  <div class="month-block">
+    <div class="week-row">
+      <div class="week-pill"><b>第1周（6/2起）</b><br>向导：吴雯+老朱家庭组合<br>路线：北岛研学营预热①<br>海报：7月研学营招募开启<br>⚡本周任务：向全部11位向导收历史素材</div>
+      <div class="week-pill"><b>第2周（6/9起）</b><br>向导：TK大哥<br>路线：奥克兰亲子周末游<br>海报：7月亲子场次预告<br>📸 安排外包首次跟拍TK带团</div>
+    </div>
+    <div class="week-row">
+      <div class="week-pill"><b>第3周（6/16起）</b><br>向导：Olivia（联动她个人账号）<br>路线：陪读家庭/插班季接待路线<br>海报：7月陪读家庭场次<br>💡 Olivia账号互推，带来初始粉丝</div>
+      <div class="week-pill"><b>第4周（6/23起）</b><br>向导：Meepo（博物馆讲解视角）<br>路线：人文历史深度游<br>海报：月度集合日（7月第2周六）正式公告<br>📊 6月数据复盘，调整7月策略</div>
+    </div>
+  </div>
+
+  <div class="section-label">7月 — 暑期成团 + 带团内容爆发</div>
+  <div class="month-block">
+    <div class="week-row">
+      <div class="week-pill"><b>第5周（7/7起）</b><br>向导：史延岩（自然疗愈）<br>路线：森林疗愈女性专场<br>⚡ 研学营出团，外包全程记录</div>
+      <div class="week-pill"><b>第6周（7/14起）</b><br>向导：刘炼+Xin Tian（教育组合）<br>路线：游学路线深度介绍<br>📸 发布研学营带团现场内容</div>
+    </div>
+    <div class="week-row">
+      <div class="week-pill"><b>第7周（7/21起）</b><br>向导：Fiona（昆虫植物）<br>路线：自然观察亲子日<br>💬 发布7月第一期客户反馈/口碑帖</div>
+      <div class="week-pill"><b>第8周（7/28起）</b><br>向导：任超博士（影视城市视角）<br>路线：奥克兰城市故事游<br>📊 7月数据复盘，确定8月策略</div>
+    </div>
+  </div>
+
+  <div class="section-label">8月 — 复购沉淀 + 秋季蓄水</div>
+  <div class="month-block">
+    <div class="week-row">
+      <div class="week-pill"><b>第9周（8/4起）</b><br>向导：Jingxuan（松弛感生活路线）<br>路线：轻松半日游系列<br>⚡ 插班季家庭集中到来，推陪读服务</div>
+      <div class="week-pill"><b>第10周（8/11起）</b><br>向导：Kiri（摄影+徒步）<br>路线："这条路你一定想拍下来"<br>📸 发布多位向导的带团精华合集</div>
+    </div>
+    <div class="week-row">
+      <div class="week-pill"><b>第11周（8/18起）</b><br>老朱哥接机服务单独推广<br>路线：秋季（3月）路线预告①<br>💬 客户口碑合集帖（增强信任感）</div>
+      <div class="week-pill"><b>第12周（8/25起）</b><br>向导：补拍/二推表现好的向导<br>路线：秋季路线预告②<br>📊 三个月总复盘，调整下季策略</div>
+    </div>
+  </div>
+
+  <div class="insight warn"><b>6月最关键的一步：本周就向11位向导发消息，请每人提供10-20张历史素材图/视频。</b>外包拿到素材可以立即开始制作，不需要等跟拍安排。这解决了6月第1-2周内容来源的问题。</div>
+</div>
+
+<!-- TAB 4: 协作流程 -->
+<div id="pipeline" class="panel">
+
+  <div class="section-label">每周协作节奏（你+外包+向导三方）</div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge gr">周一上午</span> 你 → 发周计划Brief给外包</div>
+    <div class="card-sub">一份文档，列出本周5条外包内容的：<b>主题 / 向导 / 核心信息 / 参考图风格 / 文案草稿</b>。Brief写得越清楚，外包返工越少，你审稿时间越短。模板固定后每周复用，约1h完成。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge b">周一-周三</span> 外包制作 + 你写轻量文案</div>
+    <div class="card-sub">外包按Brief制作视频和图文。你同步写周三"应季科普"的文案（约1-1.5h），和下周路线帖的文案草稿。如果本周有跟拍安排，你负责提前告知向导时间、地点、拍摄注意事项。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge a">周四</span> 统一审稿 + 排期</div>
+    <div class="card-sub">外包提交本周5条成品，你集中审稿（约1.5h）：检查文案、图片质量、标签是否正确。确认后录入排期工具（小红书发布或第三方排期），安排周四-下周日的发布时间。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge gr">周五</span> 完成本周最后2篇 + 回复私信</div>
+    <div class="card-sub">周五完成"活动预告海报"文案（你写文案，外包已提前出设计图）和周日"互动问答"帖（你独立完成，约30min）。同时处理本周积累的小红书私信，引导有意向客户加向导微信。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge b">每月最后一周周五</span> 数据复盘（1h）</div>
+    <div class="card-sub">记录本月：<b>涨粉数 / 各类型帖子平均互动 / 私信咨询量 / 成团转化数</b>。重点看哪类内容带来私信咨询（而非只看点赞），下月调整选题比例。</div>
+  </div>
+
+  <div class="section-label">跟拍如何安排（核心问题）</div>
+  <div class="card">
+    <div class="card-title">原则：跟拍嵌入带团日，不单独安排</div>
+    <div class="card-sub">
+      外包摄影人员<b>只在有客人报名的带团日跟拍</b>，成本由活动分摊。流程：<br><br>
+      ① 你确认下周有哪些带团活动 → ② 判断哪场最值得拍（优先：首次上线的向导、有孩子的场次、场景视觉好的路线）→ ③ 提前告知向导"本次有摄影记录，照片分享给客人"→ ④ 外包跟拍，一次产出3-5条内容素材<br><br>
+      <b>告知客人的方式：</b>在报名确认消息里加一句"本次活动将有专业摄影记录，精选照片会在活动后发给大家留念"，客人通常很欢迎，不是负担。
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">向导随手拍清单（发给每位向导的一张纸）</div>
+    <div class="card-sub">
+      请向导在带团时顺手拍以下画面（手机竖版即可）：<br>
+      <b>①</b> 出发前全员合影 &nbsp;<b>②</b> 路上某个特别的植物/鸟/景色 &nbsp;<b>③</b> 孩子的专注或惊喜表情 &nbsp;<b>④</b> 向导自己讲解时的背影或侧面 &nbsp;<b>⑤</b> 活动结束时大家的状态<br><br>
+      向导拍完发到一个专属微信群，外包从群里取素材制作。向导不需要会剪辑，只需要拍就行。
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: 向导排期 -->
+<div id="guides" class="panel">
+
+  <div class="insight">11位向导按"首发价值"排序：前4位在6月集中上线打开账号声量，后7位分布在7-8月。Olivia因为已有小红书账号，提前到第3周做联动。</div>
+
+  <table class="gtable">
+    <tr>
+      <th>上线周次</th>
+      <th>向导</th>
+      <th>核心人设标签</th>
+      <th>首发内容方向</th>
+      <th>素材来源</th>
+    </tr>
+    <tr>
+      <td><span class="badge g">6月W1</span></td>
+      <td><b>吴雯 + 老朱</b><br>（+女儿一一）</td>
+      <td>生活在新西兰的<br>真实家庭</td>
+      <td>"我们家怎么带女儿认识新西兰自然"；老朱单独一篇"记者丈夫眼中的新西兰"</td>
+      <td>吴雯有秘境守护者/良渚历史素材；家庭日常随手拍</td>
+    </tr>
+    <tr>
+      <td><span class="badge g">6月W2</span></td>
+      <td><b>TK大哥</b></td>
+      <td>"森林王"<br>亲子徒步达人</td>
+      <td>"我在新西兰住了X年，这条路只有我带人走过"；亲子徒步出镜</td>
+      <td>历史素材+6月安排外包首次跟拍</td>
+    </tr>
+    <tr>
+      <td><span class="badge a">6月W3</span></td>
+      <td><b>Olivia</b></td>
+      <td>陪读家庭<br>首选向导</td>
+      <td>"陪读妈妈来新西兰第一件事"；野趣账号发故事，Olivia个人账号联动@</td>
+      <td>Olivia个人小红书历史内容；直接授权转载</td>
+    </tr>
+    <tr>
+      <td><span class="badge a">6月W4</span></td>
+      <td><b>Meepo</b></td>
+      <td>博物馆讲解员<br>毛利文化研究者</td>
+      <td>"新西兰有哪些博物馆被低估了"（科普涨粉类）；读书会/文化活动背景展示</td>
+      <td>博物馆现场随手拍；文化活动历史图片</td>
+    </tr>
+    <tr>
+      <td><span class="badge b">7月W5</span></td>
+      <td><b>史延岩</b></td>
+      <td>自然疗愈<br>女性成长</td>
+      <td>"去kauri树下做一件改变心情的事"；森林颂钵/大地曼陀罗视觉极强</td>
+      <td>身心灵工作历史素材；首次外包跟拍（女性专场）</td>
+    </tr>
+    <tr>
+      <td><span class="badge b">7月W6</span></td>
+      <td><b>刘炼 + Xin Tian</b></td>
+      <td>教育向导组合<br>游学背景</td>
+      <td>合并一篇"野趣游学路线背后的向导"；两人互补，节省工时</td>
+      <td>历史带团图片；各自提供教育场景素材</td>
+    </tr>
+    <tr>
+      <td><span class="badge b">7月W7</span></td>
+      <td><b>Fiona</b></td>
+      <td>昆虫植物<br>自然教育</td>
+      <td>"带孩子认识新西兰10种常见植物"（知识型系列）；与吴雯方向互补</td>
+      <td>国内自然教育历史素材；新西兰本地植物随拍</td>
+    </tr>
+    <tr>
+      <td><span class="badge b">7月W8</span></td>
+      <td><b>任超博士</b></td>
+      <td>影视视角<br>城市人文</td>
+      <td>"电影博士眼中的奥克兰"；影视取景地+城市故事结合</td>
+      <td>城市场景外包跟拍（视觉感强，易出片）</td>
+    </tr>
+    <tr>
+      <td><span class="badge r">8月W9</span></td>
+      <td><b>Jingxuan</b></td>
+      <td>松弛感<br>生活化路线</td>
+      <td>"不赶时间的新西兰一天"；舒适生活化风格，女性受众共鸣强</td>
+      <td>个人出行历史图片；带团顺便拍</td>
+    </tr>
+    <tr>
+      <td><span class="badge r">8月W10</span></td>
+      <td><b>Kiri</b></td>
+      <td>"会拍照的向导"<br>摄影+徒步</td>
+      <td>"和向导一起徒步，还能带回这样的照片"；把摄影作为差异化卖点</td>
+      <td>Kiri个人摄影作品；带团现场她自己拍的图</td>
+    </tr>
+    <tr>
+      <td><span class="badge gr">按需</span></td>
+      <td><b>老朱（接机司机）</b></td>
+      <td>专业接机<br>靠谱安心</td>
+      <td>独立推广接机服务，不和旅行向导混在一起，单独做1-2篇"奥克兰接机推荐"</td>
+      <td>文字+设计图即可，不需要跟拍</td>
+    </tr>
+  </table>
+</div>
+
+<!-- TAB 6: 成团策略 -->
+<div id="chenguan" class="panel">
+
+  <div class="insight"><b>核心原则：路线帖永远不写出团日期，把日期沟通移到私信。</b>只有"活动预告帖"（每周五那一篇）才写明具体日期，所有其他内容保持常青可复用。</div>
+
+  <div class="section-label">路线帖结尾固定公式</div>
+  <div class="card">
+    <div class="card-sub" style="font-size:13px;line-height:2">
+      📍 这条路线<b>小团常设</b>，2-8人成行<br>
+      想了解<b>最近的出发日期</b>，私信发送「<b>路线关键词</b>」给我<br>
+      或扫描主页二维码加向导微信直接咨询～<br><br>
+      <span style="color:#999;font-size:12px">（"路线关键词"由你定，比如"研学"、"亲子"、"徒步"，方便你统计各路线咨询量）</span>
+    </div>
+  </div>
+
+  <div class="section-label">月度集合日机制（解决散客成团问题）</div>
+  <div class="card">
+    <div class="card-title">每月预设2个出团窗口</div>
+    <div class="card-sub">
+      建议固定为：<b>每月第2个周六 + 第4个周日</b>（或根据向导档期调整）。所有当月私信咨询的散客，统一引导到这两个日期。<br><br>
+      <b>操作流程：</b><br>
+      ① 客户私信 → 你回复"下次出团是X月X日，目前已有X人报名，还剩X名额"<br>
+      ② 提前2周发"活动预告帖"（只有这个帖子写日期）<br>
+      ③ 预告帖结尾："截止本周五锁定名额，满员截止"<br>
+      ④ 成团后将客户拉进向导微信群，活动结束后发带团照片+下次路线预告<br><br>
+      <span style="color:#999;font-size:12px">关于"已有X人报名"：初期可以把意向客户（还没付款的）也计入，给后来者制造紧迫感，但不能虚报成已付款的人数。</span>
+    </div>
+  </div>
+
+  <div class="section-label">两类受众用不同策略</div>
+  <div class="card">
+    <div class="card-title"><span class="badge g">在地华人</span> 月度集合日 + 私信引导</div>
+    <div class="card-sub">奥克兰本地亲子/女性/留学生客群，决策周期短，路线帖+月度集合日就够。标签用：#奥克兰周末去哪 #奥克兰亲子 #新西兰生活 #奥克兰华人</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge a">国内游学/研学</span> 公开日期 + 专题推广</div>
+    <div class="card-sub">北岛研学营（吴雯10日方案）是唯一可以公开写招募日期的产品。6月中旬起发3-4篇专题内容，明确写"7月X日第一期，名额有限"。国内家长决策快，暑期窗口短，需要制造明确的截止感。标签用：#新西兰研学 #游学新西兰 #新西兰游学营 #暑期研学</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="badge b">国内定制/商务</span> 不在小红书主推</div>
+    <div class="card-sub">国内学校/企业定制和合作旅行社，不是小红书的主流触达场景。这部分客户靠<b>官网+微信+老客推荐</b>维护，小红书偶尔发一篇"野趣可承接团体定制"的软性内容即可，不用专门配额。</div>
+  </div>
+
+  <div class="section-label">数据追踪：判断哪条帖子真正带来客户</div>
+  <div class="card">
+    <div class="card-sub">
+      每周五记录一次：<br>
+      <b>① 本周新增私信数</b>（不看点赞，看私信）<br>
+      <b>② 触发私信的关键词</b>（"研学"/"亲子"/"徒步"各多少条）<br>
+      <b>③ 发布后48h内带来私信的帖子</b>（这是你的爆款选题方向，下月多做这类）<br>
+      <b>④ 成团转化率</b>（私信→报名的比例，低于20%说明产品介绍或价格沟通有问题）
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btnId){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(btnId).classList.add('active');
+}
+</script>
+</body>
+</html>
